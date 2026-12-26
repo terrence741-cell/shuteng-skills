@@ -4,6 +4,7 @@ from contextlib import contextmanager
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 import sys
 import tempfile
@@ -49,14 +50,15 @@ def load_table(path):
     text = read_file(path)
     require(text.startswith(HEADER), "请检查资料表头，停止写入")
     rows = {}
+    counts = {}
     for line in text[len(HEADER):].splitlines():
         require(line.startswith("| ") and line.endswith(" |"), "资料行格式异常")
         scope, key, value = line[2:-2].split(" | ")
         pair = (field(scope), field(key))
         require(pair not in rows, "发现重复键，请先核对")
-        if pair not in rows and pair[1].startswith("@"):
-            pinned = sum(s == pair[0] and k.startswith("@") for s, k in rows)
-            require(pinned < 6, "当前范围常驻项已满，请改用相关关键词或核实后合并")
+        if key.startswith("@"):
+            counts[scope] = counts.get(scope, 0) + 1
+            require(counts[scope] <= 6, "当前范围常驻项已满，请改用相关关键词或核实后合并")
         rows[pair] = field(value, 160)
     return rows
 
@@ -84,22 +86,58 @@ def change(root, req):
     return {"changed": True}
 
 
-def select(rows, req):
+def matches(rows, req):
     scope = field(req.get("scope", "*"))
     terms = req.get("terms", [])
     require(isinstance(terms, list) and len(terms) <= 60, "最多传 60 个关键词")
-    words = [field(t).casefold() for t in terms]
+    # field rejects control characters, so no match can cross a term boundary.
+    words = "\0".join(dict.fromkeys(field(t).casefold() for t in terms))
     page = req.get("page", 0)
     require(type(page) is int and page >= 0, "页码从 0 开始")
     hits = []
     for (s, k), v in rows.items():
         if s not in ("*", scope):
             continue
-        if req.get("all") is True or k.startswith("@") or any(k.casefold() in w for w in words):
+        if req.get("all") is True or k.startswith("@") or k.casefold() in words:
             hits.append([s, k, v])
     hits.sort(key=lambda row: (row[0] != scope, row[1].startswith("@"), row[1]))
+    return hits
+
+
+def page_of(hits, page):
     start = page * PAGE
     return hits[start:start+PAGE], len(hits) > start+PAGE
+
+
+def select(rows, req):
+    return page_of(matches(rows, req), req.get("page", 0))
+
+
+def read_context(root, req, state, due, rows):
+    """One consistent read. The original protocol still returns just one page."""
+    first = req.get("page", 0)
+    complete = req["op"] == "pages"
+    if complete:
+        require(first == 0, "整批读取须从首页开始")
+    groups = {"profile": matches(load_table(root / "profile.md"), req)}
+    old = root / "preferences.md"
+    if old.exists():
+        groups["legacy"] = matches(load_table(old), req)
+    pages = []
+    page = first
+    while True:
+        result = dict(ready=True, tracking=state["tracking"], count=state["count"], due=due)
+        if page == 0:
+            result["rules"] = {k: v["text"] for k, v in rows.items()
+                               if v["scope"] in ("*", req.get("scope", "*"))}
+        for key, hits in groups.items():
+            result[key], result[key+"_more"] = page_of(hits, page)
+        if not complete:
+            return result
+        pages.append(result)
+        if not any(result[k+"_more"] for k in groups):
+            return pages
+        page += 1
 
 
 def initial(enabled):
@@ -162,20 +200,13 @@ def operate(root, req):
     due = state["count"] - state["reviewed"] == WINDOW
     if op == "set":
         return change(root, req)
-    if op in ("read", "inspect", "review", "edit", "accept"):
+    if op in ("read", "pages", "inspect", "review", "edit", "accept", "prepare"):
         rows = rb.decode(read_file(book)) if path != legacy or book.exists() else {}
+        if op in ("read", "pages"):
+            return read_context(root, req, state, due, rows)
         revision = rb.digest(rows)
-        snapshot = rb.digest([revision, state]) if due else None
-    if op == "read":
-        result = dict(ready=True, tracking=state["tracking"], count=state["count"], due=due)
-        if req.get("page", 0) == 0:
-            result["rules"] = {k: v["text"] for k, v in rows.items()
-                               if v["scope"] in ("*", req.get("scope", "*"))}
-        result["profile"], result["profile_more"] = select(load_table(root / "profile.md"), req)
-        old = root / "preferences.md"
-        if old.exists():
-            result["legacy"], result["legacy_more"] = select(load_table(old), req)
-        return result
+        if op in ("inspect", "review"):
+            snapshot = rb.digest([revision, state]) if due else None
     if op == "inspect":
         return dict(rules=rows, revision=revision, usage=rb.usage(rows), limits=rb.LIMITS,
                     snapshot=snapshot, evidence=rb.evidence(state) if due else {},
@@ -185,12 +216,23 @@ def operate(root, req):
         after = rb.apply(rows, req["actions"])
         save(book, rb.encode(after))
         return {"usage": rb.usage(after)}
-    if op in ("accept", "dismiss"):
+    if op in ("accept", "dismiss", "prepare"):
         pending = state["pending"]
         require(pending and req.get("token") == pending["token"], "建议失效，请重新核实")
-        if op == "accept":
+        if op in ("accept", "prepare"):
             require(rb.digest({k: v for k, v in pending.items() if k != "token"}) == req["token"],
                     "建议内容已变化，请重新核实")
+            if op == "prepare":
+                # Proposal membership is decided by the user. Never split a MERGE
+                # or copy over a consent flag. The existing edit path owns writes.
+                require(revision == pending["revision"], "规则已有变化，请重新核实")
+                ids = req.get("ids")
+                require(isinstance(ids, list) and ids and all(isinstance(i, str) for i in ids)
+                        and len(ids) == len(set(ids)), "需明确列出不重复的目标 ID")
+                selected = [c for c in pending["changes"] if c["id"] in ids]
+                require(len(selected) == len(ids), "部分 ID 不属于当前建议")
+                rb.apply(rows, selected)
+                return dict(op="edit", revision=revision, actions=selected)
             if revision != pending["target"]:
                 require(revision == pending["revision"], "规则已有变化，请重新核实")
                 after = rb.apply(rows, pending["changes"])
@@ -272,17 +314,38 @@ def run(root, req):
     op = req["op"]
     if op in ("init", "set", "tracking", "edit", "accept"):
         require(req.get("confirmed") is True, "需要用户明确同意")
-    if op == "read" and not root.exists():
-        return {"ready": False}
+    if op in ("read", "pages") and not root.exists():
+        return [{"ready": False}] if op == "pages" else {"ready": False}
     if op == "init":
         root.mkdir(mode=0o700, exist_ok=True)
     with locked(root):
         return operate(root, req)
 
 
+def locate(request):
+    """Find literal anchors in one supplied transcript. No interpretation or I/O."""
+    lines, anchors = request["lines"], request["anchors"]
+    require(isinstance(lines, list) and all(isinstance(s, str) for s in lines)
+            and isinstance(anchors, list) and all(isinstance(a, str) and a.strip()
+                                                for a in anchors), "需要文本行和非空引用列表")
+    results = []
+    for anchor in anchors:
+        if re.fullmatch(r"\d{1,3}:\d\d(?::\d\d)?(?:[.,]\d+)?", anchor):
+            # A seconds-only timestamp can reference the same second with ms.
+            # Do not match a fragment inside a longer timecode.
+            pattern = re.compile(r"(?<!\d)(?<!\d[:.,])" + re.escape(anchor) + r"(?!\d|:\d)")
+            hits = [i for i, line in enumerate(lines, 1) if pattern.search(line)]
+        else:
+            hits = [i for i, line in enumerate(lines, 1) if anchor in line]
+        results.append(hits)
+    return results
+
+
 if __name__ == "__main__":
     try:
         require(len(sys.argv) == 2, "用法 teamory.py /绝对路径/.teamory，标准输入为 JSON")
-        print(json.dumps(run(Path(sys.argv[1]), json.load(sys.stdin)), ensure_ascii=False))
+        req = json.load(sys.stdin)
+        result = locate(req) if sys.argv[1] == "--locate" else run(Path(sys.argv[1]), req)
+        print(json.dumps(result, ensure_ascii=False))
     except (OSError, ValueError, TypeError, KeyError, AttributeError) as exc:
         sys.exit(f"Teamory 未完成操作，请核对资料、锁与参数：{exc}")
