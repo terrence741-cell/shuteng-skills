@@ -1,6 +1,19 @@
 # Shuteng Skills
 
-[中文](README.md) · [Council](skills/council/SKILL.md) · [Adapters](skills/council/references/adapters.md) · [MIT](LICENSE)
+[中文](README.md) · [MIT](LICENSE)
+
+I’m Shuteng. These are skills I use at work. You can install either one independently.
+
+| Skill | What it does | Guide |
+| --- | --- | --- |
+| [Teamory](skills/teamory/) | Checks meeting notes against transcripts, separates requests from commitments and applies preferences you approve. | [Setup in Chinese](skills/teamory/README.md) |
+| [Council](skills/council/SKILL.md) | Runs independent model reviews and a second round of critique. | [Adapters](skills/council/references/adapters.md) |
+
+## Teamory · Meeting minutes
+
+Copy the entire `skills/teamory` folder into your client’s skills directory and start a new chat. Provide a transcript and optionally a summary to check. Local personalization is optional and needs Python 3.9+ and file access. Only share materials you have permission to use.
+
+## Council · Multi-model review
 
 **When every model agrees, ask what could make them all wrong.**
 
@@ -14,7 +27,7 @@ In a manual two-round CLI test on this fictional case, all three reviewers initi
 
 In round two, two reviewers challenged the registration forecast. At 70 registrations B would average just 59.5 attendees. Another flagged venue availability. Check dates and total costs first. If both options are feasible and the other estimates hold, **B needs at least 71 registrations** to beat A. Results will vary.
 
-## Install
+## Install Council
 
 Use a host that loads skills and can run local commands. You need at least one signed-in non-interactive reviewer from a different model family. For example, Codex can chair with Claude Code as the only external reviewer.
 

@@ -1,8 +1,19 @@
 # Shuteng Skills
 
-[English](README_EN.md) · [Council 技能](skills/council/SKILL.md) · [调用说明](skills/council/references/adapters.md) · [MIT](LICENSE)
+[English](README_EN.md) · [MIT](LICENSE)
 
-我把日常用 AI 做决策时反复用到的方法，整理成可以带走的技能。第一个是 **Council（多模型会审）**。
+我是陈树腾。这里分享我在日常工作中反复使用的 AI 技能，每个都能单独安装。
+
+| 技能 | 用来做什么 | 安装与使用 |
+| --- | --- | --- |
+| [Teamory · 会有下文](skills/teamory/) | 核对会议原话，分清意向、承诺和待办，经你确认后沿用个人偏好 | [开始使用](skills/teamory/README.md) |
+| [Council · 多模型会审](skills/council/SKILL.md) | 让多个模型独立判断、交叉质疑，再综合建议 | [调用说明](skills/council/references/adapters.md) |
+
+## Teamory · 会有下文
+
+[安装 Teamory](skills/teamory/README.md) 后，在对话里提供会议逐字稿，告诉助手你想整理什么。已有自动摘要也可以一起提交，方便逐条核验。多场会议分别出稿。首次可直接使用，长期偏好和反馈复盘按需开启。
+
+## Council · 多模型会审
 
 > **如果几个模型都同意你，让它们再回答一个问题。什么情况会让大家一起错？**
 
@@ -27,7 +38,7 @@
 
 以上是人工按流程运行三家 CLI 的结果摘要。模型每次回答可能不同。
 
-## 安装
+## 安装 Council
 
 需要一个能加载技能并运行本地命令的助手来主持，再加至少一个已登录、支持非交互调用、模型家族不同的评审。比如 Codex 主持，Claude Code 评审。**不必装齐三家。**
 
