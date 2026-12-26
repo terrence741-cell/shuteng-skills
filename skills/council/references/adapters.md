@@ -1,23 +1,23 @@
-# Local reviewer adapters
+# AI 议会（Council） · 命令行调用说明
 
-The host must have permission to run subprocesses. Resolve trusted executables on PATH or use an explicit path supplied by the user. Check versions, local help, authentication and configured model availability. Avoid printing credentials. If a flag is missing, skip the adapter instead of weakening permissions. Never install software, log in, switch accounts or change model settings on the user's behalf during a review.
+主持端需要有启动子进程的权限。优先从 PATH 查找可信程序，或使用用户提供的明确路径。核对版本、本地帮助、登录状态与已配置模型的可用性。不要输出凭据。所需参数不可用时跳过该评审，保留权限限制。评审过程中不代用户安装软件、登录、切换账号或更改模型设置。
 
-## Invocation
+## 调用方式
 
-Use argument arrays, never shell interpolation. Below, `prompt` is the complete plain-text prompt and `result_path` is a unique file in the private working directory. Examples are pseudocode for the host, not shell commands.
+使用参数数组，不把简报或回答拼进 shell 命令。`prompt` 为完整的纯文本提示，`result_path` 为私有工作目录内独立的结果文件。下表是给主持端的伪代码。
 
-| Reviewer | Argument array | Input and result |
+| 评审端 | 参数数组 | 输入与结果 |
 | --- | --- | --- |
-| Claude Code | `["claude", "-p", "--tools", "", "--no-session-persistence", prompt]` | Read final text from stdout. |
-| Codex | `["codex", "exec", "--ephemeral", "--skip-git-repo-check", "--sandbox", "read-only", "-o", result_path, "-"]` | Write prompt to stdin, close it and read only the final result file. |
-| Antigravity CLI | `["agy", "--sandbox", "--disable-slash-commands", "-p", prompt]` | Read final text from stdout. |
+| Claude Code | `["claude", "-p", "--tools", "", "--no-session-persistence", prompt]` | 从标准输出读取最终正文。 |
+| Codex | `["codex", "exec", "--ephemeral", "--skip-git-repo-check", "--sandbox", "read-only", "-o", result_path, "-"]` | 从标准输入传入提示并关闭输入，只读取最终结果文件。 |
+| Antigravity CLI | `["agy", "--sandbox", "--disable-slash-commands", "-p", prompt]` | 从标准输出读取最终正文。 |
 
-Launch Claude Code directly as a separate CLI, including from Orca. Do not create a nested host session. For that child only, omit inherited host session markers (`ORCA_*`, `CLAUDECODE`, `CLAUDE_CODE_ENTRYPOINT`) from the environment copy. Preserve required authentication and security controls. Never bypass a host prohibition on child execution.
+即使在 Orca 中，也直接通过独立命令行启动 Claude Code，不建立嵌套的客户端会话。只在该子进程的环境副本中移除宿主会话标记 `ORCA_*`、`CLAUDECODE`、`CLAUDE_CODE_ENTRYPOINT`。保留必要的身份验证和安全控制。若宿主禁止启动子进程，不得绕过限制。
 
-Use a fresh private empty temporary directory for every invocation, outside any project. Keep permissions restrictive. Do not automatically approve tools, give access to project data or forward host secrets. A sandbox may still permit reads, network access or configured integrations. CLI arguments may be visible to other local processes. Only use non-sensitive, approved inputs. If you cannot limit access appropriately, skip the adapter.
+每次调用都在项目以外新建独立、私有、空白的临时目录。保持权限限制，不自动批准工具调用，不开放项目资料，不转发宿主密钥。沙箱仍可能允许读取文件、联网或使用已配置的集成。本机其他进程可能看到命令行参数。只传获准使用的非敏感资料。无法妥善限制访问时跳过该评审。
 
-Default to 300 seconds per process. Stop timed-out children. Retry a transient failure at most once within the user's budget. Never automatically retry a permission denial. Nonzero exit, missing output, login prompts, refusals, diagnostic text or an irrelevant answer do not count. Report the failure without logs or sensitive details. Clean up only temporary files created for this run.
+每个进程默认限时 300 秒，超时后停止。瞬时故障在用户预算内最多重试一次，权限拒绝不得自动重试。非零退出、空输出、登录提示、拒答、诊断日志或答非所问都不计为有效意见。报告故障时不附原始日志或敏感细节。只清理本轮创建的临时文件。
 
-## Other clients
+## 其他客户端
 
-To add a reviewer, verify a non-interactive invocation, safe input channel, restricted tool access, response extraction, model identity and timeout behavior on synthetic data. A GUI or a skill directory alone does not establish reviewer support. A client may still chair a review if it can load this skill and run the other CLIs.
+接入新评审端前，使用虚构数据验证非交互调用、输入方式、工具权限限制、结果提取、模型身份与超时处理。仅有图形界面或技能目录无法证明能参与评审。能加载本技能且能运行其他命令行工具的客户端可以担任主持人。

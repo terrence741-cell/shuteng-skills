@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 import tempfile
 import time
-from test_teamory import run, HERE
+from test_meeting_pro import run, HERE
 
 
 def chars(obj):
@@ -91,9 +91,9 @@ def dense(root):
 
 if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as box:
-        dense(Path(box)/".teamory")
+        dense(Path(box)/".meeting-pro")
     print("skill chars", len((HERE.parent/"SKILL.md").read_text()) if (HERE.parent/"SKILL.md").exists() else "-")
     print("workload N rows naive_append table_chars peak_feedback query_chars reviews seconds")
     for unique, size in [(False, 10000), (True, 1000)]:
         with tempfile.TemporaryDirectory() as box:
-            simulate(Path(box)/".teamory", size, unique)
+            simulate(Path(box)/".meeting-pro", size, unique)

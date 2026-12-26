@@ -1,11 +1,11 @@
-# Teamory 本地验证
+# 会有下文（Meeting Pro） 本地验证
 
 在仓库根目录执行。测试只使用临时目录和虚构数据，不需要联网、第三方依赖或访问个人资料。使用 Python 3.9+，不要加 -O（压力测试依赖 assert）。
 
 ```sh
-python3 -B -m unittest discover -s tests/teamory
-python3 -B tests/teamory/rule_stress.py
-python3 -B tests/teamory/stress.py
+python3 -B -m unittest discover -s tests/meeting-pro
+python3 -B tests/meeting-pro/rule_stress.py
+python3 -B tests/meeting-pro/stress.py
 ```
 
 ## 读数方法
@@ -18,7 +18,7 @@ python3 -B tests/teamory/stress.py
 ## 规则压力测试
 
 - rule_stress.py 默认回放预设操作，覆盖 1,000 条模板化的同义反馈、100 次偏好往返、50 对同时基于旧版本的相反指令、40 条和 3,000 字边界，以及 100 次同范围合并。合并测试核对的是给定文本能否按原样落盘。语义是否合理要另外盲测。
-- 用 `python3 -B tests/teamory/phrases.py` 输出 100 个窗口的模拟反馈。独立主持人可按规则手册生成 JSON 对象，键用字符串窗口号 1 至 100，每个值为该窗口的 actions 数组。假设合法提案会被确认，以 `python3 -B tests/teamory/rule_stress.py plans.json` 回放。脚本会验证覆盖、容量、提案未直接生效和规则数量。重复句式不能代表真实业务准确率。
+- 用 `python3 -B tests/meeting-pro/phrases.py` 输出 100 个窗口的模拟反馈。独立主持人可按规则手册生成 JSON 对象，键用字符串窗口号 1 至 100，每个值为该窗口的 actions 数组。假设合法提案会被确认，以 `python3 -B tests/meeting-pro/rule_stress.py plans.json` 回放。脚本会验证覆盖、容量、提案未直接生效和规则数量。重复句式不能代表真实业务准确率。
 - 对照试验：既有周会规则为“列完负责人，附原话”。两场要求加部门，五场只重申要有原话，不应改规则。若第三场也明确要部门，更新原规则，保留原话要求。两次来自同一场的反馈只计一场。对外稿、仅此一次的改动不得混入。
 - 复盘建议只能保留一个窗口。检查修改后再确认、确认后清理失败重试、旧快照及篡改建议的用例。遗失或冲突的变更应重新读取，不允许自动覆盖。
 

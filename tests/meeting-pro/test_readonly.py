@@ -7,16 +7,16 @@ import sys
 import tempfile
 import unittest
 
-from test_teamory import run, HERE
+from test_meeting_pro import run, HERE
 from test_rules import add
-import teamory
+import meeting_pro
 
 
 class ReadOnlyTest(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
-        self.root = Path(tmp.name)/".teamory"
+        self.root = Path(tmp.name)/".meeting-pro"
 
     def request(self, op, **kw):
         return run(self.root, dict(op=op, **kw))
@@ -31,7 +31,7 @@ class ReadOnlyTest(unittest.TestCase):
     def test_pages_match_each_read(self):
         self.request("init", confirmed=True)
         with (self.root/"preferences.md").open("w") as f:
-            f.write(teamory.HEADER)
+            f.write(meeting_pro.HEADER)
             for i in range(25):
                 f.write(f"| * | sku{i:03} | 内容{i} |\n")
         for i in range(42):
@@ -67,7 +67,7 @@ class ReadOnlyTest(unittest.TestCase):
                         and (k.startswith("@") or any(k.casefold() in w for w in words))]
             expected.sort(key=lambda r: (r[0] != scope, r[1].startswith("@"), r[1]))
             start = page * 12
-            self.assertEqual(teamory.select(rows, dict(terms=terms, page=page, scope=scope)),
+            self.assertEqual(meeting_pro.select(rows, dict(terms=terms, page=page, scope=scope)),
                              (expected[start:start+12], len(expected) > start+12))
 
     def test_exact_casefold_and_term_boundaries(self):
@@ -134,12 +134,12 @@ class ReadOnlyTest(unittest.TestCase):
         rows = ["100:05", "00:05:20", "01:00:05.24", "10:01:00:05", "01:00:05.241",
                 "00:01:00.001:00:05", "[00:05]", "会议 00:05,300"]
         query = dict(lines=rows, anchors=["00:05", "01:00:05", "01:00:05.24"])
-        self.assertEqual(teamory.locate(query), [[7, 8], [3, 5], [3]])
+        self.assertEqual(meeting_pro.locate(query), [[7, 8], [3, 5], [3]])
 
     def test_locate_only_returns_positions(self):
         payload = {"lines":["甲 00:02:19.500", "同意试用", "乙 00:02:19", "同意试用", "100:02:17"],
                    "anchors":["00:02:19","同意试用","00:02:17","同意上线","00:02:19.500"]}
-        proc = subprocess.run([sys.executable,"-B",str(HERE/"teamory.py"),"--locate"],
+        proc = subprocess.run([sys.executable,"-B",str(HERE/"meeting_pro.py"),"--locate"],
                               input=json.dumps(payload),text=True,capture_output=True)
         self.assertEqual(proc.returncode,0,proc.stderr)
         self.assertEqual(json.loads(proc.stdout), [[1,3],[2,4],[],[],[1]])

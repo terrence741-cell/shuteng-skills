@@ -6,13 +6,13 @@ import tempfile
 
 from phrases import cases
 from test_rules import add
-from test_teamory import run
+from test_meeting_pro import run
 import rulebook
 
 
 class Store:
     def __init__(self, box):
-        self.root = Path(box)/".teamory"
+        self.root = Path(box)/".meeting-pro"
         self.call("init", confirmed=True, tracking=True)
 
     def call(self, op, **kw):

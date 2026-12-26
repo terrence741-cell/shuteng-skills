@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from test_teamory import run
+from test_meeting_pro import run
 
 
 def add(key, text, scope="客户会", category="承诺"):
@@ -15,7 +15,7 @@ class RulesTest(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
-        self.root = Path(temp.name) / ".teamory"
+        self.root = Path(temp.name) / ".meeting-pro"
         self.call("init", confirmed=True, tracking=True)
 
     def call(self, op, **params):
@@ -99,7 +99,7 @@ class RulesTest(unittest.TestCase):
         self.window()
         self.review(dict(add("d","改"), refs=list(self.call("inspect")["evidence"])))
         token = self.call("inspect")["pending"]["token"]
-        with patch("teamory.save", side_effect=OSError("full")), self.assertRaises(OSError):
+        with patch("meeting_pro.save", side_effect=OSError("full")), self.assertRaises(OSError):
             self.call("accept", token=token, confirmed=True)
         self.assertEqual(self.call("inspect")["pending"]["token"], token)
         self.edit(add("other","新"))
@@ -119,31 +119,44 @@ class RulesTest(unittest.TestCase):
         self.assertFalse(self.call("read", scope="客户会")["rules"])
 
     def test_retry_after_failed_cleanup(self):
-        import teamory
+        import meeting_pro
         self.window()
         self.review(dict(add("d","日期"), refs=list(self.call("inspect")["evidence"])))
         token = self.call("inspect")["pending"]["token"]
-        original = teamory.save
+        original = meeting_pro.save
         def fail_feedback(p, content):
             if p.name == "feedback.json":
                 raise OSError("disk full")
             original(p, content)
-        with patch("teamory.save", side_effect=fail_feedback), self.assertRaises(OSError):
+        with patch("meeting_pro.save", side_effect=fail_feedback), self.assertRaises(OSError):
             self.call("accept", token=token, confirmed=True)
         self.call("accept", token=token, confirmed=True)
         self.assertEqual(self.call("read", scope="客户会")["rules"], {"d":"日期"})
         self.assertIsNone(self.call("inspect")["pending"])
 
+    def test_original_teamory_path_and_header(self):
+        old = self.root.parent / ".teamory"
+        self.root.rename(old)
+        self.root = old
+        state = (old / "feedback.json").read_text()
+        (old / "feedback.json").rename(old / "feedback.md")
+        (old / "feedback.md").write_text("# Teamory feedback\n\n```json\n" + state + "```\n")
+        self.assertTrue(self.call("read")["ready"])
+        self.call("finish", id="first")
+        self.assertEqual(self.call("read")["count"], 1)
+        self.assertTrue((old / "feedback.md").read_text().startswith("# Teamory feedback"))
+        self.assertFalse((old.parent / ".meeting-pro").exists())
+
     def test_legacy_reads(self):
         import json
-        import teamory
+        import meeting_pro
         path = self.root / "feedback.json"
         state = json.loads(path.read_text())
         state.pop("pending")
         path.rename(self.root/"feedback.md")
-        teamory.write_feedback(self.root/"feedback.md", state)
+        meeting_pro.write_feedback(self.root/"feedback.md", state)
         (self.root/"rules.md").rename(self.root/"untouched")
-        (self.root/"preferences.md").write_text(teamory.HEADER + "| * | @顺序 | 决定在前 |\n")
+        (self.root/"preferences.md").write_text(meeting_pro.HEADER + "| * | @顺序 | 决定在前 |\n")
         self.assertEqual(self.call("read")["legacy"][0][2], "决定在前")
         self.edit(add("a","未报价"))
         self.assertEqual(len(self.call("inspect")["rules"]), 1)

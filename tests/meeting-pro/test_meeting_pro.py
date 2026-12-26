@@ -1,4 +1,4 @@
-"""Run from the repository root with python3 -B tests/teamory/test_teamory.py."""
+"""Run from the repository root with python3 -B tests/meeting-pro/test_meeting_pro.py."""
 import json
 from pathlib import Path
 import subprocess
@@ -6,16 +6,16 @@ import sys
 import tempfile
 import unittest
 
-HERE = Path(__file__).resolve().parents[2] / "skills/teamory/scripts"
+HERE = Path(__file__).resolve().parents[2] / "skills/meeting-pro/scripts"
 sys.path.insert(0, str(HERE))
-from teamory import run
+from meeting_pro import run
 
 
-class TeamoryTest(unittest.TestCase):
+class MeetingProTest(unittest.TestCase):
     def setUp(self):
         box = tempfile.TemporaryDirectory()
         self.addCleanup(box.cleanup)
-        self.root = Path(box.name) / ".teamory"
+        self.root = Path(box.name) / ".meeting-pro"
 
     def call(self, op, **kw):
         return run(self.root, dict(op=op, **kw))
@@ -80,7 +80,7 @@ class TeamoryTest(unittest.TestCase):
         self.assertEqual(list(self.call("inspect")["evidence"].values()), ["用词有误"])
 
     def test_aborted_init(self):
-        from teamory import HEADER
+        from meeting_pro import HEADER
         self.root.mkdir()
         (self.root/"profile.md").write_text(HEADER)
         self.call("init", confirmed=True)
@@ -111,7 +111,7 @@ class TeamoryTest(unittest.TestCase):
     def test_isolation(self):
         self.call("init", confirmed=True)
         self.call("set", table="profile", key="@角色", value="运营", confirmed=True)
-        other = self.root.parent/"team2"/".teamory"
+        other = self.root.parent/"team2"/".meeting-pro"
         other.parent.mkdir()
         run(other, dict(op="init", confirmed=True))
         self.assertEqual(run(other, dict(op="read"))["profile"], [])
@@ -159,13 +159,13 @@ class TeamoryTest(unittest.TestCase):
     def test_crash_releases_lock(self):
         self.call("init", confirmed=True)
         p = subprocess.run([sys.executable, "-B", "-c",
-                            "import os,sys; from teamory import locked; from pathlib import Path\n"
+                            "import os,sys; from meeting_pro import locked; from pathlib import Path\n"
                             "with locked(Path(sys.argv[1])): os._exit(31)", str(self.root)], cwd=HERE)
         self.assertEqual(p.returncode, 31)
         self.assertTrue(self.call("read")["ready"])
 
     def test_cli(self):
-        p = subprocess.run([sys.executable, "-B", str(HERE / "teamory.py"), str(self.root)],
+        p = subprocess.run([sys.executable, "-B", str(HERE / "meeting_pro.py"), str(self.root)],
                            input='{"op":"read"}', text=True, capture_output=True, check=True)
         self.assertFalse(json.loads(p.stdout)["ready"])
 

@@ -1,4 +1,4 @@
-"""Optional local Markdown store. One private .teamory directory per team."""
+"""Optional local Markdown store. One private .meeting-pro directory per team."""
 import rulebook as rb
 from contextlib import contextmanager
 import hashlib
@@ -308,8 +308,8 @@ def locked(root):
 
 
 def run(root, req):
-    require(root.is_absolute() and root.name == ".teamory" and not root.is_symlink()
-            and ".." not in root.parts, "请提供独立的绝对路径，以 .teamory 结尾")
+    require(root.is_absolute() and root.name in (".meeting-pro", ".teamory") and not root.is_symlink()
+            and ".." not in root.parts, "请提供独立的绝对路径，以 .meeting-pro 或旧版 .teamory 结尾")
     require(isinstance(req, dict) and "op" in req, "需要操作名")
     op = req["op"]
     if op in ("init", "set", "tracking", "edit", "accept"):
@@ -343,9 +343,9 @@ def locate(request):
 
 if __name__ == "__main__":
     try:
-        require(len(sys.argv) == 2, "用法 teamory.py /绝对路径/.teamory，标准输入为 JSON")
+        require(len(sys.argv) == 2, "用法 meeting_pro.py /绝对路径/.meeting-pro，标准输入为 JSON")
         req = json.load(sys.stdin)
         result = locate(req) if sys.argv[1] == "--locate" else run(Path(sys.argv[1]), req)
         print(json.dumps(result, ensure_ascii=False))
     except (OSError, ValueError, TypeError, KeyError, AttributeError) as exc:
-        sys.exit(f"Teamory 未完成操作，请核对资料、锁与参数：{exc}")
+        sys.exit(f"会有下文（Meeting Pro）未完成操作，请核对资料、锁与参数：{exc}")
