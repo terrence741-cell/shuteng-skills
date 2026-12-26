@@ -1,4 +1,4 @@
-# Shuteng Skills
+# Shuge’s Everyday AI Toolbox
 
 [中文](README.md) · [MIT](LICENSE)
 

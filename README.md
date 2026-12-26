@@ -1,4 +1,4 @@
-# 陈树腾的 AI 实战技能库（Shuteng Skills）
+# 树哥的日常 AI 工具箱
 
 [English](README_EN.md) · [MIT](LICENSE)
 
