@@ -20,6 +20,11 @@ class TeamoryTest(unittest.TestCase):
     def call(self, op, **kw):
         return run(self.root, dict(op=op, **kw))
 
+    def discard(self):
+        view = self.call("inspect")
+        self.call("review", snapshot=view["snapshot"],
+                  actions=[dict(action="IGNORE", refs=list(view["evidence"]))])
+
     def test_consent_and_read(self):
         self.assertFalse(self.call("read")["ready"])
         self.assertFalse(self.root.exists())
@@ -57,10 +62,10 @@ class TeamoryTest(unittest.TestCase):
             self.call("note", id="0001", signals=["验收需复核"])
         for i in range(2, 11):
             self.call("finish", id=str(i))
-        self.assertEqual(self.call("read")["signals"], {"验收需复核": 1})
+        self.assertEqual(list(self.call("inspect")["evidence"].values()), ["验收需复核"])
         with self.assertRaises(ValueError):
             self.call("finish", id="11")
-        self.call("review", count=10, snapshot=self.call("read")["snapshot"])
+        self.discard()
         with self.assertRaises(ValueError):
             self.call("note", id="0001")
 
@@ -68,11 +73,11 @@ class TeamoryTest(unittest.TestCase):
         self.call("init", confirmed=True, tracking=True)
         for i in range(10):
             self.call("finish", id=str(i))
-        first = self.call("read")
+        first = self.call("inspect")
         self.call("note", id="9", signals=["用词有误"])
         with self.assertRaises(ValueError):
-            self.call("review", count=10, snapshot=first["snapshot"])
-        self.assertEqual(self.call("read")["signals"], {"用词有误": 1})
+            self.call("review", actions=[], snapshot=first["snapshot"])
+        self.assertEqual(list(self.call("inspect")["evidence"].values()), ["用词有误"])
 
     def test_aborted_init(self):
         from teamory import HEADER
@@ -86,22 +91,22 @@ class TeamoryTest(unittest.TestCase):
     def test_pinned(self):
         self.call("init", confirmed=True)
         def pin(key):
-            self.call("set", confirmed=True, table="preferences", key=key, value="核对")
+            self.call("set", confirmed=True, table="profile", key=key, value="核对")
         for i in range(6):
             pin("@"+str(i))
         with self.assertRaises(ValueError):
             pin("@7")
         pin("客户")
-        self.assertEqual(len(self.call("read")["preferences"]), 6)
+        self.assertEqual(len(self.call("read")["profile"]), 6)
 
     def test_paging(self):
         self.call("init", confirmed=True)
         for i in range(25):
-            self.call("set", table="preferences", scope="采购", key=f"称呼{i}",
+            self.call("set", table="profile", scope="采购", key=f"称呼{i}",
                       value="先核数字", confirmed=True)
         pages = [self.call("read", scope="采购", page=i, all=True) for i in range(3)]
-        self.assertEqual([p["preferences_more"] for p in pages], [True, True, False])
-        self.assertEqual(len({r[1] for p in pages for r in p["preferences"]}), 25)
+        self.assertEqual([p["profile_more"] for p in pages], [True, True, False])
+        self.assertEqual(len({r[1] for p in pages for r in p["profile"]}), 25)
 
     def test_isolation(self):
         self.call("init", confirmed=True)
@@ -122,16 +127,16 @@ class TeamoryTest(unittest.TestCase):
         self.assertTrue(self.call("finish", id="case9")["duplicate"])
         state = self.call("read")
         self.assertTrue(state["due"])
-        self.assertEqual(state["signals"], {"先列待办": 10})
-        self.assertFalse(state["preferences"])
-        self.assertNotIn("case9", (self.root / "feedback.md").read_text())
+        self.assertEqual(list(self.call("inspect")["evidence"].values()), ["先列待办"]*10)
+        self.assertFalse(state["rules"])
+        self.assertNotIn("case9", (self.root / "feedback.json").read_text())
         with self.assertRaises(ValueError):
-            self.call("review", count=9, snapshot=state["snapshot"])
-        self.call("review", count=10, snapshot=self.call("read")["snapshot"])
+            self.call("review", actions=[], snapshot="wrong")
+        self.discard()
         self.assertFalse(self.call("read")["due"])
         self.assertTrue(self.call("finish", id="case9")["duplicate"])
         self.call("tracking", enabled=False, confirmed=True)
-        self.assertNotIn("先列待办", (self.root / "feedback.md").read_text())
+        self.assertNotIn("先列待办", (self.root / "feedback.json").read_text())
         self.assertFalse(self.call("read")["tracking"])
 
     def test_atomic_errors(self):
@@ -144,11 +149,11 @@ class TeamoryTest(unittest.TestCase):
 
     def test_cross_meeting_terms(self):
         self.call("init", confirmed=True)
-        self.call("set", table="preferences", key="青原", value="仅对客户名称改为清源",
+        self.call("set", table="profile", key="青原", value="仅对客户名称改为清源",
                   confirmed=True)
         for scope in ["内部讨论", "客户会"]:
-            self.assertEqual(len(self.call("read", terms=["青原客户"], scope=scope)["preferences"]), 1)
-        self.assertFalse(self.call("read", terms=["其他"])["preferences"])
+            self.assertEqual(len(self.call("read", terms=["青原客户"], scope=scope)["profile"]), 1)
+        self.assertFalse(self.call("read", terms=["其他"])["profile"])
 
     @unittest.skipIf(sys.platform == "win32", "POSIX file lock")
     def test_crash_releases_lock(self):
@@ -160,7 +165,7 @@ class TeamoryTest(unittest.TestCase):
         self.assertTrue(self.call("read")["ready"])
 
     def test_cli(self):
-        p = subprocess.run([sys.executable, str(HERE / "teamory.py"), str(self.root)],
+        p = subprocess.run([sys.executable, "-B", str(HERE / "teamory.py"), str(self.root)],
                            input='{"op":"read"}', text=True, capture_output=True, check=True)
         self.assertFalse(json.loads(p.stdout)["ready"])
 

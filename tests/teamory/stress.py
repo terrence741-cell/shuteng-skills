@@ -16,7 +16,8 @@ def simulate(root, size, unique):
 
     call("init", confirmed=True, tracking=True)
     call("set", table="profile", key="@角色", value="运营主管", confirmed=True)
-    call("set", table="preferences", key="@首项", value="先列明确决策", confirmed=True)
+    call("edit", revision=call("inspect")["revision"], confirmed=True, actions=[
+        dict(action="ADD", id="first", scope="*", category="表达", text="先列明确决策")])
     log = 0
     reviews = 0
     peak = 0
@@ -28,11 +29,12 @@ def simulate(root, size, unique):
         call("set", table="profile", scope="采购", key=key, value=value, confirmed=True)
         log += len(f"| 采购 | {key} | {value} |\n")
         result = call("finish", id=str(i), signals=["不要把送检当验收", "简化标题"])
-        peak = max(peak, len((root / "feedback.md").read_text()))
+        peak = max(peak, len((root / "feedback.json").read_text()))
         if result["due"]:
-            state = call("read")
-            assert state["signals"]["简化标题"] == 10
-            call("review", count=i, snapshot=state["snapshot"])
+            state = call("inspect")
+            assert list(state["evidence"].values()).count("简化标题") == 10
+            call("review", snapshot=state["snapshot"],
+                 actions=[dict(action="IGNORE", refs=list(state["evidence"]))])
             reviews += 1
         if i in (10, 100, 1000, size):
             query = dict(scope="采购", terms=[key])
@@ -40,7 +42,7 @@ def simulate(root, size, unique):
             assert ["采购", key, value] in current["profile"]
             oldest = call("read", scope="采购", terms=["器件00001" if unique else "器件00002"])
             assert len(oldest["profile"]) == 2
-            tables = sum(len((root/f).read_text()) for f in ["profile.md", "preferences.md"])
+            tables = sum(len((root/f).read_text()) for f in ["profile.md", "rules.md"])
             count = len((root/"profile.md").read_text().splitlines()) - 3
             assert count == (i if unique else min(i, 20))
             assert reviews == i // 10
@@ -58,8 +60,9 @@ def dense(root):
     call("init", confirmed=True, tracking=True)
     for i in range(60):
         call("set", table="profile", key=f"型号{i:03d}", value=f"名称{i:03d}", confirmed=True)
-    for i in range(6):
-        call("set", table="preferences", key=f"@顺序{i}", value="优先核对决定", confirmed=True)
+    call("edit", revision=call("inspect")["revision"], confirmed=True, actions=[
+        dict(action="ADD", id=f"r{i}", scope="*", category="表达", text=f"核对第{i}项")
+        for i in range(6)])
     for i in range(10):
         call("finish", id=str(i), signals=[f"第{j}类" + "示"*42 + str(i) for j in range(3)])
     query = dict(terms=[f"型号{i:03d}" for i in range(60)])
@@ -69,19 +72,20 @@ def dense(root):
         pages = total = 0
         while True:
             r = call("read", page=pages, **query)
-            assert ("signals" in r) == (cycle == "due" and pages == 0)
+            assert "evidence" not in r and ("rules" in r) == (pages == 0)
             pages += 1
             total += chars(r)
             found.update(row[1] for row in r["profile"])
-            if not r["profile_more"] and not r["preferences_more"]:
+            if not r["profile_more"]:
                 break
         assert len(found) == 60
         sizes.append(total)
         print(cycle, "terms", len(found), "pages", pages, "response chars", total)
         if cycle == "due":
-            state = call("read")
-            assert len(state["signals"]) == 30
-            call("review", count=10, snapshot=state["snapshot"])
+            state = call("inspect")
+            assert len(state["evidence"]) == 30
+            call("review", snapshot=state["snapshot"],
+                 actions=[dict(action="IGNORE", refs=list(state["evidence"]))])
     assert sizes[0] - sizes[1] < 2000
 
 

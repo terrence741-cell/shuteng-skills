@@ -1,5 +1,5 @@
 """Optional local Markdown store. One private .teamory directory per team."""
-from collections import Counter
+import rulebook as rb
 from contextlib import contextmanager
 import hashlib
 import json
@@ -8,7 +8,7 @@ from pathlib import Path
 import sys
 import tempfile
 
-TABLES = ("profile", "preferences")
+TABLES = ("profile",)
 HEADER = "| 范围 | 键 | 内容 |\n| --- | --- | --- |\n"
 MARK = "# Teamory feedback\n\n```json\n"
 PAGE = 12
@@ -104,54 +104,106 @@ def select(rows, req):
 
 def initial(enabled):
     require(type(enabled) is bool, "开关须为布尔值")
-    return dict(tracking=enabled, count=0, reviewed=0, recent=[], signals={})
+    return dict(tracking=enabled, count=0, reviewed=0, recent=[], signals={}, pending=None)
 
 
 def write_feedback(path, state):
-    save(path, MARK + json.dumps(state, ensure_ascii=False, indent=2) + "\n```\n")
+    payload = json.dumps(state, ensure_ascii=False, indent=2)
+    if path.suffix == ".md":  # Maintain existing local feedback stores in place.
+        payload = MARK + payload + "\n```"
+    save(path, payload + "\n")
 
 
 def feedback(path):
     raw = read_file(path)
-    require(raw.startswith(MARK) and raw.endswith("\n```\n"), "反馈文件格式异常")
-    state = json.loads(raw[len(MARK):-5])
+    if path.suffix == ".md":
+        require(raw.startswith(MARK) and raw.endswith("\n```\n"), "反馈文件格式异常")
+        raw = raw[len(MARK):-5]
+    state = json.loads(raw)
+    state.setdefault("pending", None)
     require(isinstance(state, dict) and set(state) == set(initial(False)) and
             type(state["tracking"]) is bool and type(state["count"]) is int and
             type(state["reviewed"]) is int and 0 <= state["reviewed"] <= state["count"]
             and state["count"] - state["reviewed"] <= WINDOW
             and isinstance(state["signals"], dict) and isinstance(state["recent"], list),
             "反馈状态异常")
+    require(len(state["recent"]) == min(state["count"], 2*WINDOW)
+            and len(set(state["recent"])) == len(state["recent"]), "会议编号异常")
+    n = state["count"] - state["reviewed"]
+    for token, group in state["signals"].items():
+        require(n and token in state["recent"][-n:] and isinstance(group, list)
+                and len(group) <= 3, "反馈超出当前范围")
+        for note in group:
+            field(note, 48)
     return state
 
 
 def operate(root, req):
     op = req["op"]
-    path = root / "feedback.md"
+    path = root / "feedback.json"
+    legacy = root / "feedback.md"
+    if legacy.exists():
+        require(not path.exists(), "两份反馈文件同时存在，请先核实版本")
+        path = legacy
+    book = root / "rules.md"
     if op == "init":
-        # A crash before the final state file may leave empty table headers.
+        empty = {"profile.md": HEADER, "rules.md": rb.HEADER}
         for p in root.iterdir():
             if p.name == ".guard" and os.name == "nt":
                 continue
-            require(p.name in ("profile.md", "preferences.md") and read_file(p) == HEADER,
+            require(p.name in empty and read_file(p) == empty[p.name],
                     "已有资料或未知文件，不能重复初始化")
         state = initial(req.get("tracking", False))
-        for table in TABLES:
-            save(root / (table + ".md"), HEADER)
+        for name, content in empty.items():
+            save(root / name, content)
         write_feedback(path, state)
         return {"ready": True}
     state = feedback(path)
     due = state["count"] - state["reviewed"] == WINDOW
-    snapshot = hashlib.sha256(json.dumps(state, sort_keys=True).encode()).hexdigest()[:16]
-    if op == "read":
-        result = dict(ready=True, tracking=state["tracking"], count=state["count"], due=due)
-        if due and req.get("page", 0) == 0:
-            result["snapshot"] = snapshot
-            result["signals"] = dict(Counter(s for group in state["signals"].values() for s in group))
-        for table in TABLES:
-            result[table], result[table+"_more"] = select(load_table(root / (table+".md")), req)
-        return result
     if op == "set":
         return change(root, req)
+    if op in ("read", "inspect", "review", "edit", "accept"):
+        rows = rb.decode(read_file(book)) if path != legacy or book.exists() else {}
+        revision = rb.digest(rows)
+        snapshot = rb.digest([revision, state]) if due else None
+    if op == "read":
+        result = dict(ready=True, tracking=state["tracking"], count=state["count"], due=due)
+        if req.get("page", 0) == 0:
+            result["rules"] = {k: v["text"] for k, v in rows.items()
+                               if v["scope"] in ("*", req.get("scope", "*"))}
+        result["profile"], result["profile_more"] = select(load_table(root / "profile.md"), req)
+        old = root / "preferences.md"
+        if old.exists():
+            result["legacy"], result["legacy_more"] = select(load_table(old), req)
+        return result
+    if op == "inspect":
+        return dict(rules=rows, revision=revision, usage=rb.usage(rows), limits=rb.LIMITS,
+                    snapshot=snapshot, evidence=rb.evidence(state) if due else {},
+                    pending=state["pending"])
+    if op == "edit":
+        require(req.get("revision") == revision, "规则已变，请重新核实")
+        after = rb.apply(rows, req["actions"])
+        save(book, rb.encode(after))
+        return {"usage": rb.usage(after)}
+    if op in ("accept", "dismiss"):
+        pending = state["pending"]
+        require(pending and req.get("token") == pending["token"], "建议失效，请重新核实")
+        if op == "accept":
+            require(rb.digest({k: v for k, v in pending.items() if k != "token"}) == req["token"],
+                    "建议内容已变化，请重新核实")
+            if revision != pending["target"]:
+                require(revision == pending["revision"], "规则已有变化，请重新核实")
+                after = rb.apply(rows, pending["changes"])
+                require(rb.digest(after) == pending["target"], "规则结果与预览不符")
+                save(book, rb.encode(after))
+        state["pending"] = None
+        try:
+            write_feedback(path, state)
+        except OSError as error:
+            if op == "accept":
+                raise OSError("规则已保存，建议未清理。以同一 token 重试即可") from error
+            raise
+        return {"accepted": op == "accept"}
     if op == "tracking":
         enabled = req["enabled"]
         require(type(enabled) is bool, "开关须为布尔值")
@@ -172,15 +224,20 @@ def operate(root, req):
             require(pending and token in state["recent"][-pending:], "只能补充当前复盘周期的会议")
         signals = req.get("signals", [])
         require(isinstance(signals, list) and len(signals) <= 3, "每场最多三条摘要")
-        notes = set(state["signals"].get(token, []))
-        notes.update(field(item, 48) for item in signals)
+        notes = state["signals"].get(token, []).copy()
+        for item in signals:
+            if field(item, 48) not in notes:
+                notes.append(item)
         require(len(notes) <= 3, "每场最多三条摘要")
         if notes:
-            state["signals"][token] = sorted(notes)
+            state["signals"][token] = notes
     elif op == "review":
-        require(due and state["count"] == req["count"], "复盘窗口不匹配")
-        require(snapshot == req.get("snapshot"), "反馈有变化，请重新读取后复盘")
-        state.update(reviewed=state["count"], signals={})
+        require(due and snapshot == req.get("snapshot"), "复盘过期，请重新读取")
+        pending = rb.proposal(state, rows, req.get("actions"))
+        expired = state["pending"] is not None
+        state.update(reviewed=state["count"], signals={}, pending=pending)
+        write_feedback(path, state)
+        return {"due": False, "pending": pending, "expired": expired}
     else:
         raise ValueError("未知操作")
     write_feedback(path, state)
@@ -213,7 +270,7 @@ def run(root, req):
             and ".." not in root.parts, "请提供独立的绝对路径，以 .teamory 结尾")
     require(isinstance(req, dict) and "op" in req, "需要操作名")
     op = req["op"]
-    if op in ("init", "set", "tracking"):
+    if op in ("init", "set", "tracking", "edit", "accept"):
         require(req.get("confirmed") is True, "需要用户明确同意")
     if op == "read" and not root.exists():
         return {"ready": False}
