@@ -11,8 +11,6 @@
 
 ## 会有下文（Meeting Pro）
 
-[使用流程长图](docs/meeting-pro/flow.png) · [PDF 使用指南](docs/meeting-pro/guide.pdf)
-
 [安装会有下文](skills/meeting-pro/README.md) 后，在对话里提供会议逐字稿，告诉助手你想整理什么。已有自动摘要也可以一起提交，方便逐条核验。多场会议分别出稿。首次可直接使用，长期偏好和反馈复盘按需开启。
 
 ## AI 议会（Council）

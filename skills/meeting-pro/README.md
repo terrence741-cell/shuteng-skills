@@ -4,8 +4,6 @@
 
 会有下文帮你整理会议、客户拜访和电话记录。它对照原话，区分讨论、决定和承诺，列出负责人、期限及待确认事项。每场会议单独出一份纪要。
 
-[查看完整流程长图](../../docs/meeting-pro/flow.png) · [三页 PDF 使用指南](../../docs/meeting-pro/guide.pdf)
-
 ## 安装和第一次使用
 
 1. [下载技能合集 ZIP](https://github.com/terrence741-cell/shuteng-skills/archive/refs/heads/main.zip)，解压后找到 `skills/meeting-pro`。只需要这一个文件夹，无需安装 AI 议会（Council）。
