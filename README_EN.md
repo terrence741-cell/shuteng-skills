@@ -2,12 +2,13 @@
 
 [中文](README.md) · [MIT](LICENSE)
 
-I’m Shuteng. These are skills I use at work. You can install either one independently.
+I’m Shuteng. These are skills I use at work. You can install each one independently.
 
 | Skill | What it does | Guide |
 | --- | --- | --- |
 | [会有下文（Meeting Pro）](skills/meeting-pro/) | Checks meeting notes against transcripts, separates requests from commitments and applies preferences you approve. | [Setup in Chinese](skills/meeting-pro/README.md) |
 | [AI 议会（Council）](skills/council/SKILL.md) | Runs independent model reviews and a second round of critique. | [Adapters](skills/council/references/adapters.md) |
+| [收藏有用（Douyin Wiki）](skills/douyin-wiki/) | Builds a local wiki from selected Douyin videos, updating topics and insights with timestamped evidence. | [Setup and demo in Chinese](skills/douyin-wiki/README.md) |
 
 ## 会有下文（Meeting Pro） · Meeting minutes
 

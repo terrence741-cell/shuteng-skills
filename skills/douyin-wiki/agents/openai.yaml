@@ -1,0 +1,4 @@
+interface:
+  display_name: "收藏有用 · 抖音知识库"
+  short_description: "从收藏中归纳主题和洞察，持续更新知识地图，按时间查回原文"
+  default_prompt: "使用 $douyin-wiki 整理我的收藏，首次先问存放文件夹，之后复用设置，按实际内容更新主题和洞察。"

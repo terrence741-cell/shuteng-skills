@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>收藏有用 · 知识地图</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f4ee;color:#1b332e;font:16px/1.68 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}main,header,footer{max-width:1160px;margin:auto;padding:0 32px}header,footer,.between{display:flex;justify-content:space-between;align-items:center;gap:12px}header{height:90px;border-bottom:1px solid #d3dbd4}footer{font-size:13px;color:#52655e;padding-top:22px;padding-bottom:30px}strong{font-size:21px;letter-spacing:.04em}.mark{display:inline-block;margin-right:11px;border-radius:4px 4px 0 0;background:#d0673b;width:18px;height:22px;vertical-align:-2px;clip-path:polygon(0 0,100% 0,100% 100%,50% 72%,0 100%)}small,.muted{font-size:13px;color:#576c61}.tag{padding:4px 12px;background:#e6e9dd;color:#3b574a;border-radius:16px;font-size:13px}.search{position:relative;margin:27px 0 21px}input{border:1px solid #b8c7bc;border-radius:10px;width:100%;font:inherit;background:white;padding:16px 19px 16px 51px;color:inherit}svg{position:absolute;left:18px;top:19px}button,a,input{outline-offset:3px}button{background:none;color:inherit;font:inherit;border:0;cursor:pointer;text-align:left;padding:0}button:hover,a{color:#a04722}section{display:grid;grid-template-columns:275px minmax(0,1fr);gap:26px}h1{font-size:clamp(24px,3vw,35px);line-height:1.34;margin:11px 0 18px;letter-spacing:-.025em}h2{font-size:17px;margin:20px 0 10px}p{margin:8px 0 0}article,nav{min-width:0;overflow-wrap:anywhere}article{background:white;border:1px solid #dfe3db;padding:30px 36px;border-radius:14px;min-height:450px}nav button{display:block;width:100%;padding:12px 15px;margin:5px 0;border:1px solid transparent;border-radius:9px;font-size:15px}nav button.on{background:#153e35;color:#fff}nav button:not(.on):hover{background:#e9e9e0}nav b{display:block;margin:6px 12px 10px;font-size:13px;color:#496052}nav b:not(:first-child){margin-top:26px}nav small{display:block;font-size:12px;margin-top:4px}nav .on small{color:#ccdfd3}.lead{font-size:18px;color:#2e4941}.action{padding:14px 18px;border-left:3px solid #cb653a;background:#fff6eb;margin:22px 0 24px}.eyebrow{color:#ad4c21;font-size:13px;font-weight:600;letter-spacing:.06em}.proof{display:grid;grid-template-columns:80px 1fr;gap:12px;border-top:1px solid #e1e5df;padding:15px 0;width:100%}.proof small{display:block;margin:0 0 4px}.time{font:600 15px/1.4 ui-monospace,monospace;color:#a44720;font-variant-numeric:tabular-nums}.proof .time{border-radius:6px;background:#fbe9dc;width:max-content;max-width:100%;height:fit-content;padding:5px 9px;font-size:14px}.quote{color:#52665d;font-size:14px;margin-top:4px}.cue{display:grid;grid-template-columns:88px 1fr;gap:10px;margin:10px 0;padding:13px 10px;border-bottom:1px solid #e3e6dc}.highlight{background:#fff1df;border-left:3px solid #cb653a}.cue .time{padding-top:4px;font-size:13px}.back{color:#245f51;font-weight:600;margin-bottom:15px}.meta{color:#567465;font-size:14px}.notice{padding:10px 12px;background:#fff1df;margin:10px 0;border-radius:8px}a{font-size:14px;text-underline-offset:4px}
+@media(max-width:800px){section{grid-template-columns:1fr;gap:15px}header,main,footer{padding-left:16px;padding-right:16px}article{padding:20px}nav{max-height:185px;overflow:auto}nav button{margin:3px 0;padding:8px}nav b:not(:first-child){margin-top:9px}header{height:72px}header small{display:none}strong{font-size:19px}.search{margin-top:16px}.lead{font-size:16px}.proof{grid-template-columns:68px 1fr}.proof .time,.cue .time{font-size:11px;padding-left:5px;padding-right:5px}.cue{grid-template-columns:84px 1fr}footer{display:block}}
+
+html{scroll-padding-top:12px}
+#home:not([hidden]){display:inline-flex;gap:8px;align-items:center;border:1px solid #c4d3c9;padding:8px 13px;background:#fff;color:#235142;font-size:14px;border-radius:9px;white-space:nowrap}
+#home:hover{border-color:#275944}
+#home:before{content:"◇";font:600 19px/1 monospace;color:#b95323}
+header small{margin-right:auto}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #b05d37}
+#notice .notice{margin:0 0 18px}
+nav{align-self:start;max-height:calc(100vh - 35px);overflow:auto;position:sticky;top:15px;scrollbar-width:thin}
+#detail{scroll-margin-top:10px}
+#detail h1{overflow-wrap:anywhere}
+.map-intro{padding-bottom:22px;border-bottom:1px solid #cedbd3}
+.map-intro h1{margin-bottom:7px}
+.map-intro p{margin:0;color:#52665d;font-size:15px}
+.map-set{margin-top:25px}
+.map-set h2{display:flex;align-items:center;gap:8px;font-size:16px;color:#294e45}
+.count{font:500 12px/1.2 ui-monospace,monospace;background:#ecf0e9;color:#526d62;border-radius:5px;padding:3px 7px}
+.map-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:13px}
+.map-entry{display:flex;flex-direction:column;gap:7px;width:100%;min-width:0;overflow-wrap:anywhere;padding:16px 19px;border-radius:10px;border:1px solid #dfe7df;background:#fcfdfb}
+.map-entry[data-kind=topic]{background:#eef5f1;border-color:#ccded5}
+.map-entry[data-kind=insight]{background:#fff8ef;border-color:#efdfc9}
+.map-entry:hover,.related:hover{border-color:#bc6d42;box-shadow:0 2px 7px #a07b4e16;color:#963f1a}
+.map-entry b{font-size:17px;line-height:1.45}
+.map-entry small{display:flex;align-items:center;gap:9px;width:100%;font-size:12px}
+.map-entry small:after{content:"→";margin-left:auto;font-size:17px;line-height:1;color:#b25427}
+.preview{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;color:#546960;margin:0;overflow:hidden;font-size:14px}
+.related-list{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
+.related{display:inline-flex;align-items:center;gap:8px;min-width:0;max-width:100%;overflow-wrap:anywhere;border:1px solid #dae5da;border-radius:8px;padding:8px 11px;font-size:14px;color:#1e473c;background:#f5f8f3}
+.related small{white-space:nowrap;color:#6b7159;font-size:12px}
+.proof{grid-template-columns:minmax(80px,max-content) minmax(0,1fr)}
+.proof:hover{background:#f9faf7}
+.cue{grid-template-columns:minmax(88px,max-content) minmax(0,1fr)}
+.highlight{scroll-margin-top:70px}
+.source-bar{position:sticky;top:0;background:white;padding:10px 0;z-index:1;border-bottom:1px solid #e1e5df}
+.source-bar .back{margin:0}
+#browse{display:none}
+@media(max-width:800px){
+ nav{position:static;max-height:280px}
+ #browse{display:block;border:1px solid #bbcabe; padding:8px 12px;border-radius:8px;color:#245f51;font-size:14px;background:#fff}
+ #browse[aria-expanded="false"]+nav{display:none}
+ header small{display:none}
+ .tag{font-size:12px}
+ #home:not([hidden]){padding:6px 10px;font-size:13px}
+ .proof,.cue{grid-template-columns:minmax(65px,max-content) minmax(0,1fr)}
+ .map-entry{padding:15px}
+ .map-intro p{font-size:14px}
+}
+@media(max-width:470px){header{gap:8px}strong{font-size:17px}.mark{width:13px;height:17px;margin-right:7px}.tag{max-width:100px;padding:4px 8px;text-align:center}input{font-size:15px}}
+</style></head>
+<body><header><strong><span class="mark"></span>收藏有用</strong><small id="stats"></small><button id="home" hidden>地图</button><span id="mode" class="tag"></span></header>
+<main><div class="search"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#46685c" stroke-width="2"><circle cx="10" cy="10" r="7"></circle><path d="m15 15 6 6"></path></svg>
+<input id="search" type="search" placeholder="输入一个工作问题，或搜字幕里的原话" aria-label="查找主题、观点和原话"></div>
+<div id="notice"></div><section><button id="browse" aria-controls="list" aria-expanded="false">展开目录</button><nav id="list" aria-label="搜索结果"></nav><article aria-live="polite" id="detail"></article></section></main>
+<footer><span>来源保留原话，综合建议由整理者归纳。</span><span>仅在本机检索 · 不检查链接是否在线</span></footer>
+<script type="application/json" id="store">__WIKI_DATA__</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const data=JSON.parse($("store").textContent), src=data.sources;
+const box=$("detail"), nav=$("list"), field=$("search");
+const kinds=new Map([["topic","主题"],["insight","洞察"],["person","人物"],["tool","工具"],["concept","概念"]]);
+const pages=(data.pages||[]).filter(p=>kinds.has(p.kind));
+const byId=new Map(pages.map(p=>[p.id,p]));
+const connections=new Map(pages.map(p=>[p.id,new Set()]));
+for(const p of pages){
+ for(const other of p.related||[]){
+  if(other===p.id||!byId.has(other))continue;
+  connections.get(p.id).add(other);
+  connections.get(other).add(p.id);
+ }
+}
+
+function add(parent,name,text,cls){
+ const el=document.createElement(name);
+ if(text!==undefined)el.textContent=text;
+ if(cls)el.className=cls;
+ parent.append(el);
+ return el;
+}
+function pick(id){
+ for(const b of nav.querySelectorAll("button")){
+  const active=b.dataset.id===id;
+  b.classList.toggle("on",active);
+  if(active)b.setAttribute("aria-current","page");
+  else b.removeAttribute("aria-current");
+ }
+ box.replaceChildren();
+}
+function go(){
+ expandList(false);
+ box.scrollIntoView({block:"start"});
+}
+function expandList(open){
+ $("browse").setAttribute("aria-expanded",String(open));
+ $("browse").textContent=open?"收起目录":(field.value?"查看其他结果":"展开目录与视频原文");
+}
+$("browse").onclick=()=>expandList($("browse").getAttribute("aria-expanded")!=="true");
+function backTo(parent,title,render){
+ add(parent,"button","← 返回"+title,"back").onclick=()=>{render();go()};
+}
+function openSource(id,n,from){
+ const item=src[id];
+ pick(id);
+ if(from)backTo(add(box,"div","","source-bar"),from.label,from.render);
+ add(box,"div","来源核对","eyebrow");
+ add(box,"h1",item.title);
+ add(box,"div",[item.status,...item.tags].join(" · "),"meta");
+ if(item.url && /^https:\/\/(www|v)\.douyin\.com\//.test(item.url)){
+  const a=add(box,"a","打开原视频 ↗");
+  a.href=item.url;a.target="_blank";a.rel="noopener noreferrer";a.referrerPolicy="no-referrer";
+  add(box,"p","请按下列时间手动定位。","muted");
+ }else if(data.demo)add(box,"p","虚构演示 · 以下仅为自编字幕片段，无真实视频。","muted");
+ if(!item.cues.length)add(box,"p","目前没有可用原文，请补充或核对来源。","notice");
+ item.cues.forEach((c,i)=>{
+  const line=add(box,"div","","cue"+(n===i+1?" highlight":""));
+  add(line,"span",c.at,"time");add(line,"span",c.text);
+ });
+ if(n)box.querySelector(".highlight")?.scrollIntoView({block:"center"});
+}
+const sourceCount=item=>new Set(item.points.map(p=>p.source)).size;
+function evidence(item,from){
+ add(box,"h2","回到原话");
+ add(box,"small","点击任一条依据，查看上下文。");
+ for(const p of item.points){
+  const s=src[p.source], cue=s?.cues[p.cue-1];
+  if(!cue)continue;
+  const b=add(box,"button","","proof");
+  add(b,"span",cue.at.split(".")[0],"time");
+  const r=add(b,"span");
+  add(r,"small",s.title+" · 第 "+p.cue+" 段");
+  add(r,"span",p.idea);
+  add(r,"div","“"+p.quote+"”","quote");
+  b.onclick=()=>openSource(p.source,p.cue,from);
+ }
+}
+function openCard(i){
+ const c=data.cards[i];
+ pick("card"+i);
+ add(box,"div","综合建议　/　"+sourceCount(c)+" 条视频","eyebrow");
+ add(box,"h1",c.question);
+ add(box,"p",c.answer,"lead");
+ if(c.action){
+  const a=add(box,"div","","action");
+  add(a,"div","可以试试","eyebrow");add(a,"p",c.action);
+ }
+ evidence(c,{label:"问题",render:()=>openCard(i)});
+}
+function openPage(id,trail=[]){
+ const p=byId.get(id), prev=trail[trail.length-1];
+ pick("page-"+id);
+ if(prev!==undefined){
+  backTo(box,kinds.get(byId.get(prev).kind),()=>openPage(prev,trail.slice(0,-1)));
+ }else backTo(box,"知识地图",reset);
+ add(box,"div",kinds.get(p.kind)+"　/　"+sourceCount(p)+" 条来源","eyebrow");
+ add(box,"h1",p.title);
+ add(box,"p",p.summary,"lead");
+ if(p.disagreement){
+  const d=add(box,"div","","action disagreement");
+  add(d,"div","分歧与适用边界","eyebrow"); add(d,"p",p.disagreement);
+ }
+ if(connections.get(id).size){
+  add(box,"h2","相关知识");
+  const links=add(box,"div","","related-list");
+  for(const next of connections.get(id)){
+   const target=byId.get(next);
+   const link=add(links,"button","","related");
+   link.dataset.kind=target.kind;
+   add(link,"small",kinds.get(target.kind));
+   add(link,"span",target.title);
+   link.onclick=()=>{openPage(next,[...trail,id]);go()};
+  }
+ }
+ evidence(p,{label:kinds.get(p.kind),render:()=>openPage(id,trail)});
+}
+function openMap(){
+ pick("map");
+ const top=add(box,"div","","map-intro");
+ add(top,"div",data.demo?"自编样例":"我的收藏","eyebrow");
+ add(top,"h1","知识地图");
+ add(top,"p","从 "+Object.keys(src).length+" 条来源中整理出 "+pages.length+" 个知识页面。选择一个页面，沿着关联阅读，或回到原话核对。");
+ for(const [kind,label] of kinds){
+  const group=pages.filter(p=>p.kind===kind);
+  if(!group.length)continue;
+  const part=add(box,"div","","map-set");
+  add(add(part,"h2",label),"span",group.length,"count");
+  const grid=add(part,"div","","map-grid");
+  for(const p of group){
+   const card=add(grid,"button","","map-entry");
+   card.dataset.kind=kind;
+   const count=connections.get(p.id).size;
+   add(card,"small",sourceCount(p)+" 条来源"+(count?"　·　"+count+" 个关联":""));
+   add(card,"b",p.title);
+   add(card,"span",p.summary,"preview");
+   card.onclick=()=>{openPage(p.id);go()};
+  }
+ }
+}
+const norm=s=>s.toLowerCase().normalize("NFKC").replace(/\s/g,"");
+function score(q,s){
+ if(!q)return 1;
+ s=norm(s||"");
+ if(!s)return 0;
+ if(s.includes(q))return 1000;
+ if(q.length<=3)return 0;
+ if(q.includes(s)&&s.length>1)return 500;
+ let hits=0;
+ for(let i=0;i<q.length-1;i++){
+  const g=q.slice(i,i+2);
+  if(!["怎么","如何","视频","什么","一个","哪些","时候","收藏","可以","才能","问题"].includes(g)&&s.includes(g))hits++;
+ }
+ return hits;
+}
+function row(id,title,detail,open){
+ const b=add(nav,"button",title);
+ b.dataset.id=id;
+ add(b,"small",detail);
+ b.onclick=()=>{open();go()};
+}
+function search(){
+ const q=norm(field.value);
+ expandList(Boolean(q));
+ nav.replaceChildren();box.replaceChildren();
+ nav.scrollTop=0;
+ const rank=(a,b)=>b.w-a.w;
+ const matches=pages.map(p=>({p,w:Math.max(score(q,p.title),score(q,p.summary),score(q,p.disagreement))})).filter(x=>x.w).sort(rank);
+ const cards=data.cards.map((c,i)=>({i,c,w:Math.max(...[c.question,...c.aliases].map(t=>score(q,t)))})).filter(x=>x.w).sort(rank);
+ const sources=Object.keys(src).map(id=>{
+  const s=src[id];
+  let n=0,w=score(q,s.title+" "+s.tags.join(" "));
+  if(q)s.cues.forEach((v,i)=>{const r=score(q,v.text);if(r>w){w=r;n=i+1}});
+  return {id,w,n};
+ }).filter(o=>o.w).sort(rank);
+ if(pages.length){
+  row("map","知识地图",pages.length+" 个页面",reset);
+  for(const [kind,label] of kinds){
+   const group=matches.filter(x=>x.p.kind===kind);
+   if(!group.length)continue;
+   add(nav,"b",label+"　"+group.length);
+   group.forEach(({p})=>row("page-"+p.id,p.title,sourceCount(p)+" 条来源",()=>openPage(p.id)));
+  }
+ }
+ if(cards.length||!pages.length){
+  add(nav,"b","工作问题　"+cards.length);
+  cards.forEach(({i,c})=>row("card"+i,c.question,c.points.length+" 处依据",()=>openCard(i)));
+ }
+ add(nav,"b","视频资料　"+sources.length);
+ sources.slice(0,100).forEach(({id,n})=>row(id,src[id].title,src[id].status+" · "+src[id].tags.join(" / "),()=>openSource(id,n)));
+ if(sources.length>100)add(nav,"small","仅列前 100 条，请缩小搜索范围。");
+ if(!q&&pages.length)openMap();
+ else if(matches.length&&matches[0].w>=Math.max(cards[0]?.w||0,sources[0]?.w||0))openPage(matches[0].p.id);
+ else if(cards.length&&(!sources.length||sources[0].w<=cards[0].w))openCard(cards[0].i);
+ else if(sources.length)openSource(sources[0].id,sources[0].n);
+ else if(q)add(box,"h2","没有匹配的证据，换个关键词试试。");
+ else{
+  add(box,"h1","从第一条收藏开始");
+  add(box,"p","先让助手导入选中的收藏或字幕。整理出主题与洞察后，重新打开此页查看知识地图。","lead");
+ }
+}
+function reset(){field.value="";search()}
+$("home").hidden=!pages.length;
+$("home").onclick=()=>{reset();go()};
+if(pages.length)field.placeholder="搜索主题、洞察、问题或字幕原话";
+$("stats").textContent=Object.keys(src).length+" 条来源　·　"+(pages.length?pages.length+" 个知识页面　·　":"")+data.cards.length+" 张观点卡";
+$("mode").textContent=data.demo?"虚构样例 · 无真实账号":"本地资料";
+const stale=[data.pausedPages?data.pausedPages+" 个知识页面":"",data.stale?data.stale+" 张卡片":""].filter(Boolean);
+if(stale.length)add($("notice"),"div",stale.join("、")+"因来源失效或字幕变更，复核前暂停展示。","notice");
+field.oninput=search;
+search();
+</script></body></html>

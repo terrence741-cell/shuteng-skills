@@ -8,6 +8,7 @@
 | --- | --- | --- |
 | [会有下文（Meeting Pro）](skills/meeting-pro/) | 核对会议原话，分清意向、承诺和待办，经你确认后沿用个人偏好 | [开始使用](skills/meeting-pro/README.md) |
 | [AI 议会（Council）](skills/council/SKILL.md) | 让多个模型独立判断、交叉质疑，再综合建议 | [调用说明](skills/council/references/adapters.md) |
+| [收藏有用（Douyin Wiki）](skills/douyin-wiki/) | 把抖音收藏整理成本地知识地图，持续更新主题和洞察，按时间查回原话 | [安装与试用](skills/douyin-wiki/README.md) |
 
 ## 会有下文（Meeting Pro）
 

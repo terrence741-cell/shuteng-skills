@@ -1,0 +1,5 @@
+# Optional, only for local transcription on Apple silicon. Tested with Python 3.11.
+playwright>=1.45,<2
+yt-dlp>=2025.1
+certifi>=2024.2.2
+mlx-whisper==0.4.3
