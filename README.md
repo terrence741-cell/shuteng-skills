@@ -1,79 +1,51 @@
 # 树哥的日常 AI 工具箱
 
-[English](README_EN.md) · [MIT](LICENSE)
+[English](README_EN.md) · [下载工具箱 ZIP](https://github.com/terrence741-cell/shuteng-skills/archive/refs/heads/main.zip) · [MIT 许可](LICENSE)
 
-我是陈树腾。这里分享我在日常工作中反复使用的 AI 技能，每个都能单独安装。
+我是陈树腾。这里分享我在工作中反复用到的 AI 技能。每个都能单独安装，挑一个你今天用得上的就行。
 
-| 技能 | 用来做什么 | 安装与使用 |
+| 工作场景 | 选哪个工具 | 你会得到什么 |
 | --- | --- | --- |
-| [会有下文（Meeting Pro）](skills/meeting-pro/) | 核对会议原话，分清意向、承诺和待办，经你确认后沿用个人偏好 | [开始使用](skills/meeting-pro/README.md) |
-| [AI 议会（Council）](skills/council/SKILL.md) | 让多个模型独立判断、交叉质疑，再综合建议 | [调用说明](skills/council/references/adapters.md) |
-| [收藏有用（Douyin Wiki）](skills/douyin-wiki/) | 把抖音收藏整理成本地知识地图，持续更新主题和洞察，按时间查回原话 | [安装与试用](skills/douyin-wiki/README.md) |
+| 找回抖音收藏里的好方法 | [收藏有用](skills/douyin-wiki/README.md) | 按主题整理的知识地图，能查回原文和时间点 |
+| 跟进会议或客户拜访 | [会有下文](skills/meeting-pro/README.md) | 有原话依据的会议纪要、分工和待确认事项 |
+| 比较方案，找出决策盲点 | [AI 议会](skills/council/README.md) | 两轮评审后的建议、分歧和可能改变结论的条件 |
 
-## 会有下文（Meeting Pro）
+## 收藏有用 · Douyin Wiki
 
-[安装会有下文](skills/meeting-pro/README.md) 后，在对话里提供会议逐字稿，告诉助手你想整理什么。已有自动摘要也可以一起提交，方便逐条核验。多场会议分别出稿。首次可直接使用，长期偏好和反馈复盘按需开启。
+**收藏过两条讲怎么带团队的视频，一条让你早点看样稿，另一条让你少问进度。到底该听谁的？**
 
-## AI 议会（Council）
+助手把视频原文放在一起读，指出第一条讲的是初次合作，第二条讲的是熟手做重复任务。以后再加收藏，相关主题和洞察也能继续更新。点时间可以查回原话，Markdown 笔记留在自己电脑上。
 
-> **如果几个模型都同意你，让它们再回答一个问题。什么情况会让大家一起错？**
+> 用收藏有用的自编样例演示知识地图。打开「交代工作与跟进」，让我看看第一次合作和带熟手的区别。不要登录或读取我的收藏。
 
-在当前对话里说「开个 AI 议会」，助手会先记下自己的判断，再请其他模型独立回答。第二轮隐去署名，互相找漏洞。最后由主持人核对证据，告诉你建议、分歧和改主意的条件。
+[安装与试用](skills/douyin-wiki/README.md) · [看知识地图截图](skills/douyin-wiki/assets/preview.png) · [首次设置](skills/douyin-wiki/references/onboard.md)
 
-## 三家都选乙，我为什么还要问第二轮？
+## 会有下文 · Meeting Pro
 
-这是一次用虚构数据做的实测。你可以直接复制这段话试用。
+**会上说的“争取周五回复”，能写成“周五前必须回复”吗？**
 
-> 开个 AI 议会。两周内办一场活动，目标是到场人数最多，预算 800 元。甲预计报名 100 人，到场率 60%，场地费 600 元。乙预计报名 80 人，到场率 85%，场地费 750 元。其他成本未知。选哪个？最该先确认什么？
+把会议、拜访或电话的逐字稿交给助手。它会对照原话，区分意向、决定和承诺，列出谁负责、何时完成、哪些还要确认。有自动纪要时，也可以一起交给它核对。
 
-| 方案 | 预计到场 | 扣除场地费后还剩 |
-| --- | ---: | ---: |
-| 甲 | 60 人 | 200 元 |
-| 乙 | 68 人 | 50 元 |
+> 用会有下文整理这段对话。小林说“我周三把报价发给你”，客户说“我们争取周五前回复”。请列出明确承诺和待确认事项，并附原话。
 
-**第一轮**　Claude Code、Codex 和 Antigravity CLI 都暂选乙，也都提醒先查额外费用。
+[安装与试用](skills/meeting-pro/README.md) · [如何沿用个人偏好](skills/meeting-pro/references/learning.md)
 
-**第二轮**　两家指出，大家都把报名预测当成了能兑现的数字。如果乙只招到 70 人，按 85% 算，期望到场只有 59.5 人，低于甲的 60 人。另一家还提醒核对两周内的档期。
+## AI 议会 · Council
 
-**最后怎么选**　先查档期和总费用。如果两边都可行、甲仍预计到场 60 人、乙的到场率仍为 85%，乙至少要有 **71 人报名**才占优。现在可以拿着这个门槛去问运营同事了。
+**如果几个模型都同意你，什么情况会让大家一起错？**
 
-以上是人工按流程运行三家 CLI 的结果摘要。模型每次回答可能不同。
+不同模型先独立判断，第二轮再隐去署名、交叉评审。主持助手核对关键数字，说明哪些假设经不起推敲、什么条件会改变建议。
 
-## 安装 AI 议会
+> 开个 AI 议会。预算 800 元，目标是到场人数最多。甲场地 600 元，预计 100 人报名、到场率 60%。乙场地 750 元，预计 80 人报名、到场率 85%。该选哪个？最先核实什么？
 
-需要一个能加载技能并运行本地命令的助手来主持，再加至少一个已登录、支持非交互调用、模型家族不同的评审。比如 Codex 主持，Claude Code 评审。**不必装齐三家。**
+[安装与两轮实测](skills/council/README.md) · [评审工具配置](skills/council/references/adapters.md)
 
-1. [下载 ZIP](https://github.com/terrence741-cell/shuteng-skills/archive/refs/heads/main.zip) 并解压，或运行下面的命令。
-2. 阅读技能和调用说明。把整个 `skills/council` 文件夹复制到主持客户端的技能目录，保留 `references`。若已有同名技能，先对比并备份。
-3. 新开会话，先问「能看到 council 技能吗？只检查，不开会」。确认后用上面的虚构案例测试。
+## 第一次安装
 
-```sh
-git clone https://github.com/terrence741-cell/shuteng-skills.git
-cd shuteng-skills
-```
+1. [下载并解压工具箱](https://github.com/terrence741-cell/shuteng-skills/archive/refs/heads/main.zip)，打开 `skills` 文件夹。
+2. 选一个完整文件夹导入支持 Agent Skills 的客户端。收藏有用选 `douyin-wiki`，会有下文选 `meeting-pro`，AI 议会选 `council`。已有同名版本请先备份。
+3. 新开会话，试上面对应的例子。若需要额外工具，点该技能的安装说明查看。
 
-macOS / Linux 任选一个主持端。在仓库根目录执行，已有同名目录或软链接时跳过。
+收藏有用的演示需要 Python 3.9 或更高版本和本地命令权限，读取本人收藏需单独授权。只有链接时先登记，补到原文再归纳。AI 议会需要能在本机调用另一模型家族的评审工具。使用托管模型可能产生费用，请先核对哪些资料会交给哪些服务。
 
-```sh
-# Codex
-mkdir -p ~/.agents/skills && [ ! -e ~/.agents/skills/council ] && [ ! -L ~/.agents/skills/council ] && cp -R skills/council ~/.agents/skills/
-
-# Claude Code
-mkdir -p ~/.claude/skills && [ ! -e ~/.claude/skills/council ] && [ ! -L ~/.claude/skills/council ] && cp -R skills/council ~/.claude/skills/
-```
-
-其他客户端请按各自的技能导入方式安装。Hermes 请放入实际使用的 profile 的 `skills/` 目录。仅作评审的 CLI 无需安装本技能。
-
-## 使用前请看
-
-- **这是流程说明。** 主持助手负责执行命令，仓库没有常驻服务或代管密钥的程序。只有网页聊天权限时无法召集本地 CLI。
-- **兼容范围。** 在 macOS 上用 Claude Code 2.1.354、Codex CLI 0.180.0、Antigravity CLI 1.6.4 做过上述两轮调用。不同版本、账号和模型权限可能影响结果。WorkBuddy 暂未实测。详见[适配说明](skills/council/references/adapters.md)。
-- **费用和时间。** 两名外部评审跑两轮，通常是 4 次额外调用，另计主持对话和可能的重试。额度和计费取决于各自的账号及服务条款。
-- **隐私。** 简报会发给各自的模型服务，第二轮还会互传去掉署名的回答。去署名不保证匿名。命令行参数可能留在本机进程记录中。先脱敏，不要放密钥、客户原文或未获准外传的资料。
-- **检查参与记录。** 不同客户端可能使用同一模型。登录失败、超时、模型不可用或只完成一轮，主持人应明确说明。多数意见不能代替事实核查。
-
-## 反馈
-
-欢迎在 [Issues](https://github.com/terrence741-cell/shuteng-skills/issues) 分享客户端、版本、脱敏后的例子，以及第二轮有没有改变你的决定。请勿粘贴完整日志或凭据。
-
-灵感来自 [Andrej Karpathy 的 LLM Council](https://github.com/karpathy/llm-council)。这里把第二轮改成寻找反例和改判条件，由你当前使用的助手主持。
+[提问或反馈](https://github.com/terrence741-cell/shuteng-skills/issues)时请注明技能、客户端和版本。只贴脱敏示例，别附登录信息或私人原稿。

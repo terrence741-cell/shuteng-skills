@@ -1,64 +1,51 @@
 # Shuge’s Everyday AI Toolbox
 
-[中文](README.md) · [MIT](LICENSE)
+[中文](README.md) · [Download the toolbox ZIP](https://github.com/terrence741-cell/shuteng-skills/archive/refs/heads/main.zip) · [MIT license](LICENSE)
 
-I’m Shuteng. These are skills I use at work. You can install each one independently.
+I’m Shuteng Chen. These are AI skills I use in my own work. Each installs independently, so you can start with the one you need today.
 
-| Skill | What it does | Guide |
+| What do you want to do? | Pick a skill | What you get |
 | --- | --- | --- |
-| [会有下文（Meeting Pro）](skills/meeting-pro/) | Checks meeting notes against transcripts, separates requests from commitments and applies preferences you approve. | [Setup in Chinese](skills/meeting-pro/README.md) |
-| [AI 议会（Council）](skills/council/SKILL.md) | Runs independent model reviews and a second round of critique. | [Adapters](skills/council/references/adapters.md) |
-| [收藏有用（Douyin Wiki）](skills/douyin-wiki/) | Builds a local wiki from selected Douyin videos, updating topics and insights with timestamped evidence. | [Setup and demo in Chinese](skills/douyin-wiki/README.md) |
+| Find a useful line in a video you saved on Douyin | [Douyin Wiki](skills/douyin-wiki/README.md) | A local knowledge map with quotes and timestamps |
+| Check whether “we’ll try for Friday” was a commitment | [Meeting Pro](skills/meeting-pro/README.md) | Meeting minutes with supporting quotes, owners and open questions |
+| Find a blind spot when several models agree | [Council](skills/council/README_EN.md) | A recommendation, areas of disagreement and conditions that could change the decision |
 
-## 会有下文（Meeting Pro） · Meeting minutes
+## 收藏有用 · Douyin Wiki
 
-Copy the entire `skills/meeting-pro` folder into your client’s skills directory and start a new chat. Provide a transcript and optionally a summary to check. Local personalization is optional and needs Python 3.9+ and file access. Only share materials you have permission to use.
+One speaker recommends reviewing an early draft. Another warns against checking in too often with experienced teammates. **When does each piece of advice apply?**
 
-## AI 议会（Council） · Multi-model review
+Your assistant reads the transcripts together and explains how the advice changes with the situation. New material can update existing topics and insights. Click a timestamp in the local browser view to see the passage in context, or edit the Markdown notes directly. Links without transcripts stay on a waiting list until you add the text.
 
-**When every model agrees, ask what could make them all wrong.**
+> Use the fictional Douyin Wiki demo to show me the knowledge map. Open “交代工作与跟进” and compare working with someone new to managing an experienced teammate. Do not sign in or read my favorites.
 
-Council is an Agent Skill for decision reviews. Your current assistant records its provisional recommendation. Other models answer independently, then critique the positions with attribution removed. The chair checks the evidence and reports dissent and the conditions that would change the recommendation.
+[Setup and demo in Chinese](skills/douyin-wiki/README.md) · [Preview the map](skills/douyin-wiki/assets/preview.png) · [First run in Chinese](skills/douyin-wiki/references/onboard.md)
 
-## Try this example
+## 会有下文 · Meeting Pro
 
-> Run a council. I have two weeks and a budget of 800 to maximize attendance. Venue A costs 600, with 100 expected registrations and a 60% show rate. Venue B costs 750, with 80 registrations expected and an 85% show rate. Other costs are unknown. Which should I pick, and what should I verify first?
+**Does “we’ll try to reply by Friday” belong on a list of firm deadlines?**
 
-In a manual two-round CLI test on this fictional case, all three reviewers initially favored B. Expected attendance was 68 versus 60, but B left only 50 for other costs.
+Give the assistant a transcript from a meeting, client visit or call. It separates tentative plans, decisions and commitments, then lists owners, deadlines and open questions. Include an existing summary if you want it checked against the transcript.
 
-In round two, two reviewers challenged the registration forecast. At 70 registrations B would average just 59.5 attendees. Another flagged venue availability. Check dates and total costs first. If both options are feasible and the other estimates hold, **B needs at least 71 registrations** to beat A. Results will vary.
+> Use Meeting Pro to review this exchange. Lin said, “I’ll send the quote on Wednesday.” The customer said, “We’ll try to reply by Friday.” List firm commitments and open questions, quoting the relevant lines.
 
-## Install AI 议会（Council）
+[Setup and demo in Chinese](skills/meeting-pro/README.md) · [Personal preferences in Chinese](skills/meeting-pro/references/learning.md)
 
-Use a host that loads skills and can run local commands. You need at least one signed-in non-interactive reviewer from a different model family. For example, Codex can chair with Claude Code as the only external reviewer.
+## AI 议会 · Council
 
-[Download the ZIP](https://github.com/terrence741-cell/shuteng-skills/archive/refs/heads/main.zip) or clone the repository.
+**When several models agree, what could make them all wrong?**
 
-```sh
-git clone https://github.com/terrence741-cell/shuteng-skills.git
-cd shuteng-skills
-```
+Different models review a decision independently, then challenge each other’s reasoning with attribution removed. Your assistant checks the numbers and explains which assumptions could change the recommendation. Try this venue choice.
 
-Review the files. Copy the entire `skills/council` directory including `references` into the host's skill directory. Back up any existing version first. On macOS or Linux, choose one example below. Each skips existing paths.
+> Run a Council review. I have a budget of 800 and want the most attendees. Venue A costs 600, with 100 expected registrations and a 60% attendance rate. Venue B costs 750, with 80 expected registrations and an 85% attendance rate. Which should I choose? What should I verify first?
 
-```sh
-# Codex
-mkdir -p ~/.agents/skills && [ ! -e ~/.agents/skills/council ] && [ ! -L ~/.agents/skills/council ] && cp -R skills/council ~/.agents/skills/
+[Setup and two-round example](skills/council/README_EN.md) · [Reviewer configuration in Chinese](skills/council/references/adapters.md)
 
-# Claude Code
-mkdir -p ~/.claude/skills && [ ! -e ~/.claude/skills/council ] && [ ! -L ~/.claude/skills/council ] && cp -R skills/council ~/.claude/skills/
-```
+## First installation
 
-For Hermes use the active profile's skills directory. For other hosts follow their import instructions. Reviewers do not need this skill installed. Open a new session and ask the host to confirm it sees Council without running it. Then try the example.
+1. [Download and extract the toolbox](https://github.com/terrence741-cell/shuteng-skills/archive/refs/heads/main.zip), then open the `skills` directory.
+2. Import one complete folder into a client that supports Agent Skills. Choose `douyin-wiki`, `meeting-pro` or `council`. Back up any existing version first.
+3. Start a new chat and try the matching example above. Each guide lists any additional requirements.
 
-## Before you run it
+The Douyin Wiki demo needs Python 3.9+ and local command access. Reading your Douyin favorites requires separate authorization. Council requires a local reviewer CLI connected to another model family. Hosted models may incur fees. Check which services will receive your material first.
 
-- The host executes the workflow. No server or credential manager is included. A chat without local command access cannot run these adapters.
-- Tested the CLI calls on macOS with Claude Code 2.1.354, Codex CLI 0.180.0 and Antigravity CLI 1.6.4. Account entitlements and versions matter. WorkBuddy is untested. See [adapter notes](skills/council/references/adapters.md).
-- Two external reviewers usually mean four extra calls plus the host and any retries. Check your provider terms, quotas and costs.
-- Every provider sees the brief. Round two shares de-attributed answers across providers. This does not guarantee anonymity. Local process arguments may expose prompts. Remove confidential details and use only approved material.
-- Check the participation line for shared models, timeouts, failed calls and incomplete rounds. Verify key facts independently.
-
-[Open an issue](https://github.com/terrence741-cell/shuteng-skills/issues) with your client, version and a sanitized example. Do not post raw logs or credentials.
-
-Inspired by [Andrej Karpathy's LLM Council](https://github.com/karpathy/llm-council). This workflow uses the current assistant as chair and asks reviewers for counterexamples and decision thresholds.
+[Open an issue](https://github.com/terrence741-cell/shuteng-skills/issues) with the skill name, client, version and a sanitized example. Keep credentials and private transcripts out of reports.
